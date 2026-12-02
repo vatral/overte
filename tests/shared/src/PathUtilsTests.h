@@ -21,6 +21,7 @@ private slots:
     void testPluginsPath();
     void testOrganization();
     void testInstance();
+    void testConfigFile();
 };
 
 #endif // hifi_PathUtilsTests_h

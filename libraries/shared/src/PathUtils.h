@@ -287,6 +287,8 @@ public:
      * @brief Return the path to the config file
      *
      * On Linux this will return a path within /etc in system mode.
+     * It will try to create the directory if possible, but being unable
+     * won't cause a fatal error.
      *
      * @param filename Configuration filename
      * @return QString

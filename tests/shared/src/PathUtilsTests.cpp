@@ -73,3 +73,15 @@ void PathUtilsTests::testInstance() {
     QVERIFY(PathUtils::getConfigFilePath("test.cfg").contains(TEST_INSTANCE));
 }
 
+void PathUtilsTests::testConfigFile() {
+    QString result = PathUtils::getConfigFilePath("test.cfg");
+    QVERIFY(!result.isEmpty());
+    QVERIFY(result.contains(TEST_ORG_NAME));
+    QVERIFY(result.contains(TEST_INSTANCE));
+    QVERIFY(result.endsWith("test.cfg"));
+
+    QString dirName = QFileInfo(result).path();
+    QFileInfo dirInfo(dirName);
+    QVERIFY(dirInfo.exists());
+    QVERIFY(dirInfo.isDir());
+}

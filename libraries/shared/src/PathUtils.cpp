@@ -430,7 +430,17 @@ QString PathUtils::getAccountFileDirPath() {
 
 QString PathUtils::getConfigFilePath(const QString &filename) {
     std::lock_guard<std::mutex> guard(_lock);
-    return QDir(_config_path + "/" + _instance_name).absoluteFilePath(filename);
+
+    QDir configDir(_config_path);
+    if (!configDir.exists()) {
+        if (configDir.mkpath(".")) {
+            qCInfo(pathutils_log) << "Created config directory:" << configDir.absolutePath();
+        } else {
+            qCCritical(pathutils_log) << "Failed to create config directory:" << configDir.absolutePath();
+        }
+    }
+
+    return configDir.absoluteFilePath(filename);
 }
 
 QString PathUtils::getServerContentPath(const QString &dir_name) {
@@ -633,11 +643,15 @@ bool PathUtils::initialize(FilesystemLayout type, DataStorage ds, const QString 
         case DataStorage::System:
             break;
         case DataStorage::Home:
-            _config_path = QDir::cleanPath(QStandardPaths::writableLocation(QStandardPaths::ConfigLocation) + QDir::separator() + QCoreApplication::organizationName() + QDir::separator() + _instance_name);
+            _config_path = QDir::cleanPath(QStandardPaths::writableLocation(QStandardPaths::ConfigLocation) + QDir::separator()
+                         + QCoreApplication::organizationName() + QDir::separator()
+                         + QCoreApplication::applicationName() + QDir::separator()
+                         + _instance_name);
             break;
     }
 
 
+    QString envVal;
 
     _server_resources_path = qgetenv("OVERTE_SERVER_RESOURCES_PATH");
     if ( _server_resources_path.isEmpty() ) {
@@ -648,14 +662,13 @@ bool PathUtils::initialize(FilesystemLayout type, DataStorage ds, const QString 
         }
     }
 
-    _config_path = qgetenv("OVERTE_CONFIG_PATH");
-    if ( _config_path.isEmpty() ) {
-        if (isSystemUser()) {
-            _config_path = OVERTE_DEFAULT_CONFIG_PATH;
-        } else {
-            _config_path = QDir::cleanPath(QStandardPaths::writableLocation(QStandardPaths::ConfigLocation) + QDir::separator() + QCoreApplication::organizationName() + QDir::separator() + _instance_name);
-        }
+    envVal = qgetenv("OVERTE_CONFIG_PATH");
+    if ( !envVal.isEmpty() ) {
+        qCDebug(pathutils_log) << "Config path overriden by OVERTE_CONFIG_PATH:" << envVal;
+        _config_path = envVal;
     }
+
+
 
     _appdata_path = qgetenv("OVERTE_APPDATA_PATH");
     if ( _appdata_path.isEmpty()) {
