@@ -499,6 +499,8 @@ bool PathUtils::initialize(FilesystemLayout type, DataStorage ds, const QString 
 
     qCDebug(pathutils_log) << "Initializing, type" << type << "; storage" << ds << "; instance" << instance;
 
+    _instance_name = instance;
+
     QDir build_base_dir;
     QDir fhs_base_dir;
 

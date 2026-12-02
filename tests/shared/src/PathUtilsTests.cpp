@@ -18,6 +18,7 @@ QTEST_MAIN(PathUtilsTests)
 const QString TEST_ORG_NAME = "OverteTestOrg";
 const QString TEST_APP_NAME = "PathUtilsTests";
 const QString TEST_ORG_DOMAIN = "overte.org";
+const QString TEST_INSTANCE = "testInstance";
 
 
 void PathUtilsTests::initTestCase() {
@@ -25,7 +26,7 @@ void PathUtilsTests::initTestCase() {
     QCoreApplication::setOrganizationName(TEST_ORG_NAME);
     QCoreApplication::setOrganizationDomain(TEST_ORG_DOMAIN);
 
-    QVERIFY(PathUtils::initialize());
+    QVERIFY(PathUtils::initialize(PathUtils::FilesystemLayout::Auto, PathUtils::DataStorage::Auto, TEST_INSTANCE));
 }
 
 void PathUtilsTests::testPathUtils() {
@@ -34,6 +35,7 @@ void PathUtilsTests::testPathUtils() {
     QVERIFY(result.endsWith("/"));
 }
 
+// Qt RCC resource files
 void PathUtilsTests::testRccPaths() {
 
     QString result = PathUtils::getRccPath();
@@ -46,6 +48,8 @@ void PathUtilsTests::testRccPaths() {
 
 }
 
+// Qt plugins -- loadable at runtime. In this test we have
+// nothing to load, but the directory is still created by CMake.
 void PathUtilsTests::testPluginsPath() {
     QString result = PathUtils::getPluginsPath();
     QVERIFY(!result.isEmpty());
@@ -54,3 +58,18 @@ void PathUtilsTests::testPluginsPath() {
     QVERIFY(fi.exists());
     QVERIFY(fi.isDir());
 }
+
+void PathUtilsTests::testOrganization() {
+    // Config file (~/.config/OverteTestOrg/main/test.cfg)
+    QVERIFY(PathUtils::getConfigFilePath("test.cfg").contains(TEST_ORG_NAME));
+
+    QVERIFY(PathUtils::getAppDataPath().contains(TEST_ORG_NAME));
+
+    QVERIFY(PathUtils::getAppLocalDataPath().contains(TEST_ORG_NAME));
+
+}
+
+void PathUtilsTests::testInstance() {
+    QVERIFY(PathUtils::getConfigFilePath("test.cfg").contains(TEST_INSTANCE));
+}
+

@@ -19,6 +19,8 @@ private slots:
     void testPathUtils();
     void testRccPaths();
     void testPluginsPath();
+    void testOrganization();
+    void testInstance();
 };
 
 #endif // hifi_PathUtilsTests_h
