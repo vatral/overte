@@ -563,6 +563,11 @@ bool PathUtils::initialize(FilesystemLayout type, DataStorage ds, const QString 
             qCDebug(pathutils_log) << "Using home paths for settings storage";
             ds = DataStorage::Home;
         }
+
+        if ( QFile::exists(QCoreApplication::applicationDirPath() + "/portable.txt") ) {
+            qCDebug(pathutils_log) << "Using portable data storage";
+            ds = DataStorage::Portable;
+        }
     }
 
 
@@ -647,6 +652,10 @@ bool PathUtils::initialize(FilesystemLayout type, DataStorage ds, const QString 
                          + QCoreApplication::organizationName() + QDir::separator()
                          + QCoreApplication::applicationName() + QDir::separator()
                          + _instance_name);
+            break;
+        case DataStorage::Portable:
+            // Unix layout, relative to the application directory
+            _config_path = QDir::cleanPath(QCoreApplication::applicationDirPath() + "/../etc");
             break;
     }
 

@@ -131,7 +131,13 @@ public:
          * @brief Store the settings and data in the user's home directory
          *
          */
-        Home
+        Home,
+
+        /**
+         * @brief Store the settings next to the application binary
+         *
+         */
+        Portable
     };
 
     Q_ENUM(DataStorage)
